@@ -1,0 +1,828 @@
+Perfect! Let me create a comprehensive prompt for Claude Code to build your AI-powered lead qualification system.
+
+---
+
+# 🎯 COMPREHENSIVE PROMPT FOR CLAUDE CODE
+
+## PROJECT OVERVIEW
+
+Build a complete **AI-Powered Lead Qualification System** for IAM (Identity and Access Management) services sales prospecting. The system processes manually exported LinkedIn Sales Navigator data, uses Claude AI for intelligent lead qualification based on the Ping-Pong strategy, and automatically organizes qualified leads in Google Sheets.
+
+---
+
+## 🏢 BUSINESS CONTEXT
+
+**Company**: IAM (Identity and Access Management) Experts
+**Target Market**: Companies requiring sensitive data security
+**Primary Industries**: 
+- Hospitals & Healthcare
+- Insurance
+- Banking & Financial Services
+- Oil & Gas
+- Construction
+- Retail (with sensitive customer data)
+
+**Ideal Decision Makers**:
+- Seniority: Experienced Manager, Director, VP, President, CXO, Owner
+- Departments: IT, Security, Compliance, Operations
+- Company Size: 501-1000, 1000-5000, 5000-10,000, 10,000+ employees
+- Growth Rate: 3%-1000% headcount growth
+
+**Sales Strategy - Ping-Pong Method**:
+1. **Ping**: Initial decision-maker identified in target industries
+2. **Pong**: Connections of Ping who also fit target criteria
+3. Cycle continues: Find more Pings from Pongs, more Pongs from Pings
+4. Goal: Expand network through intelligent relationship mapping
+
+---
+
+## 🎯 SYSTEM REQUIREMENTS
+
+### Core Functionality
+
+1. **Data Import Module**
+   - Accept CSV/Excel files from LinkedIn Sales Navigator exports
+   - Support drag-and-drop file upload
+   - Parse multiple formats (CSV, XLSX, XLS)
+   - Validate data structure and field mapping
+
+2. **AI-Powered Lead Qualification Engine**
+   - Use Anthropic Claude API for intelligent decision-making
+   - Analyze each lead against IAM service needs
+   - Implement Ping-Pong classification logic
+   - Score leads based on multiple criteria
+   - Generate reasoning for each qualification decision
+
+3. **Google Sheets Integration**
+   - Automatic authentication with Google Sheets API
+   - Create/update sheets with proper column structure
+   - Real-time data synchronization
+   - Batch processing for efficiency
+   - Duplicate detection and prevention
+
+4. **Web Interface**
+   - Clean, modern UI (React + Tailwind CSS)
+   - Dashboard with analytics
+   - File upload interface
+   - Processing status indicators
+   - Lead review and approval workflow
+   - Export functionality
+
+---
+
+## 📊 DATA SCHEMA
+
+### Required Fields (Input from LinkedIn)
+```
+1. Name (Full Name)
+2. Location (City, State, Country)
+3. Job Position (Current Title)
+4. Company Name
+5. Industry
+6. Years in Company (Tenure)
+7. Company Size (Employee count)
+8. Mutual Connections (Count/Names)
+9. Email Address (if available)
+10. LinkedIn URL (Profile URL)
+11. Person Status (To be determined: Buyer/Seller)
+```
+
+### Enhanced Fields (AI-Generated)
+```
+12. Lead Score (0-100)
+13. Qualification Status (Qualified/Not Qualified/Needs Review)
+14. Classification (Ping/Pong/Neutral)
+15. IAM Relevance Score (0-100)
+16. Priority Level (High/Medium/Low)
+17. AI Reasoning (Why qualified/not qualified)
+18. Recommended Action (Next steps)
+19. Industry Risk Score (Data sensitivity assessment)
+20. Decision Maker Score (Buying power assessment)
+21. Processing Date (Timestamp)
+22. Last Updated (Timestamp)
+```
+
+---
+
+## 🏗️ TECHNICAL ARCHITECTURE
+
+### Tech Stack
+
+**Frontend**:
+- React 18+ with TypeScript
+- Tailwind CSS for styling
+- Vite for build tooling
+- React Query for data fetching
+- Zustand for state management
+
+**Backend**:
+- Node.js 18+ with Express
+- TypeScript for type safety
+- Better-sqlite3 for local database
+- Bull for job queuing
+
+**APIs & Services**:
+- Anthropic Claude API (claude-sonnet-4-5-20250929)
+- Google Sheets API v4
+- Google OAuth 2.0
+
+**File Processing**:
+- Papa Parse for CSV
+- XLSX library for Excel
+- Multer for file uploads
+
+**Testing**:
+- Vitest for unit tests
+- Playwright for E2E tests
+- Mock Service Worker for API mocking
+
+**DevOps**:
+- Docker for containerization
+- GitHub Actions for CI/CD (optional)
+- PM2 for process management
+
+---
+
+## 🔧 DETAILED IMPLEMENTATION PLAN
+
+### Phase 1: Project Setup & Foundation
+
+```bash
+PROJECT STRUCTURE:
+
+iam-lead-qualifier/
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── FileUpload.tsx
+│   │   │   ├── Dashboard.tsx
+│   │   │   ├── LeadTable.tsx
+│   │   │   ├── LeadReview.tsx
+│   │   │   ├── Analytics.tsx
+│   │   │   └── Settings.tsx
+│   │   ├── services/
+│   │   │   ├── api.ts
+│   │   │   ├── googleSheets.ts
+│   │   │   └── fileProcessor.ts
+│   │   ├── stores/
+│   │   │   └── leadStore.ts
+│   │   ├── types/
+│   │   │   └── index.ts
+│   │   ├── utils/
+│   │   │   ├── validation.ts
+│   │   │   └── formatting.ts
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   ├── tests/
+│   │   ├── unit/
+│   │   └── e2e/
+│   ├── package.json
+│   ├── vite.config.ts
+│   └── tsconfig.json
+├── backend/
+│   ├── src/
+│   │   ├── controllers/
+│   │   │   ├── uploadController.ts
+│   │   │   ├── qualificationController.ts
+│   │   │   └── sheetsController.ts
+│   │   ├── services/
+│   │   │   ├── claudeService.ts
+│   │   │   ├── googleSheetsService.ts
+│   │   │   ├── fileParserService.ts
+│   │   │   ├── qualificationService.ts
+│   │   │   └── pingPongService.ts
+│   │   ├── models/
+│   │   │   └── Lead.ts
+│   │   ├── database/
+│   │   │   ├── schema.sql
+│   │   │   └── db.ts
+│   │   ├── queues/
+│   │   │   └── qualificationQueue.ts
+│   │   ├── middleware/
+│   │   │   ├── errorHandler.ts
+│   │   │   └── logger.ts
+│   │   ├── utils/
+│   │   │   ├── validation.ts
+│   │   │   └── helpers.ts
+│   │   ├── config/
+│   │   │   └── index.ts
+│   │   └── server.ts
+│   ├── tests/
+│   │   ├── unit/
+│   │   └── integration/
+│   ├── package.json
+│   └── tsconfig.json
+├── shared/
+│   └── types/
+│       └── index.ts
+├── docs/
+│   ├── API.md
+│   ├── DEPLOYMENT.md
+│   └── USER_GUIDE.md
+├── scripts/
+│   ├── setup.sh
+│   └── deploy.sh
+├── .env.example
+├── docker-compose.yml
+├── README.md
+└── package.json
+```
+
+### Phase 2: Core Services Implementation
+
+#### A. Claude AI Service (claudeService.ts)
+
+**Purpose**: Intelligent lead qualification using Claude API
+
+**Key Features**:
+- Analyze lead profile against IAM service requirements
+- Implement Ping-Pong classification logic
+- Generate detailed reasoning for decisions
+- Score leads on multiple dimensions
+- Batch processing with rate limiting
+
+**Prompt Engineering Strategy**:
+```typescript
+const QUALIFICATION_PROMPT = `
+You are an expert IAM (Identity and Access Management) sales intelligence analyst. 
+Analyze the following lead profile and determine their qualification level.
+
+BUSINESS CONTEXT:
+- We provide IAM services (identity management, access control, security)
+- Target: Companies needing sensitive data protection
+- Ideal Industries: Healthcare, Banking, Insurance, Oil & Gas, etc.
+- Decision Makers: IT/Security leaders, Directors+, 500+ employee companies
+
+LEAD DATA:
+{lead_data}
+
+PING-PONG CONTEXT:
+{ping_pong_context}
+
+ANALYZE:
+1. IAM Service Fit (0-100): How likely they need IAM services?
+2. Decision Making Power (0-100): Can they influence buying decisions?
+3. Company Risk Profile (0-100): How critical is data security for them?
+4. Ping/Pong Classification: Is this a Ping (primary target) or Pong (connection)?
+5. Overall Lead Score (0-100): Combined qualification score
+
+OUTPUT REQUIRED (JSON):
+{
+  "qualified": boolean,
+  "leadScore": number,
+  "iamRelevanceScore": number,
+  "decisionMakerScore": number,
+  "industryRiskScore": number,
+  "classification": "ping" | "pong" | "neutral",
+  "priorityLevel": "high" | "medium" | "low",
+  "reasoning": "detailed explanation",
+  "recommendedAction": "next steps",
+  "keyInsights": ["insight1", "insight2"]
+}
+`;
+```
+
+#### B. Ping-Pong Logic Service (pingPongService.ts)
+
+**Purpose**: Implement relationship mapping strategy
+
+**Key Features**:
+- Track Ping-Pong relationships
+- Identify connection patterns
+- Build network graphs
+- Prioritize leads based on network position
+- Detect clustering opportunities
+
+#### C. Google Sheets Service (googleSheetsService.ts)
+
+**Purpose**: Automated data synchronization
+
+**Key Features**:
+- OAuth 2.0 authentication flow
+- Create sheets with proper structure
+- Batch append operations
+- Update existing records
+- Generate reports and analytics sheets
+
+**Sheet Structure**:
+```
+Sheet 1: "Qualified Leads"
+Columns: Name, Location, Job Position, Company Name, Industry, 
+         Years in Company, Company Size, Mutual Connections, 
+         Email, LinkedIn URL, Person Status, Lead Score, 
+         Classification, Priority, Reasoning, Processing Date
+
+Sheet 2: "Analytics Dashboard"
+Summary metrics, charts, trends
+
+Sheet 3: "Processing Log"
+Timestamp, File Name, Records Processed, Success Rate
+```
+
+---
+
+## 🧪 TESTING REQUIREMENTS
+
+### Unit Tests
+- File parsing validation
+- Lead scoring algorithms
+- Ping-Pong classification logic
+- Data transformation functions
+- API error handling
+
+### Integration Tests
+- Claude API integration
+- Google Sheets API integration
+- Database operations
+- Queue processing
+
+### E2E Tests
+```typescript
+// Example E2E Test Suite
+describe('Complete Lead Qualification Workflow', () => {
+  test('Upload CSV -> Process -> Export to Sheets', async () => {
+    // 1. Upload sample CSV file
+    // 2. Wait for processing completion
+    // 3. Verify AI qualification results
+    // 4. Check Google Sheets output
+    // 5. Validate data accuracy
+  });
+});
+```
+
+### Performance Tests
+- Handle 1000+ leads in single batch
+- API rate limiting compliance
+- Memory usage optimization
+- Database query performance
+
+---
+
+## 🔐 CONFIGURATION & ENVIRONMENT
+
+### Required Environment Variables
+```bash
+# Anthropic API
+ANTHROPIC_API_KEY=your_api_key_here
+ANTHROPIC_MODEL=claude-sonnet-4-5-20250929
+
+# Google Sheets API
+GOOGLE_CLIENT_ID=your_client_id
+GOOGLE_CLIENT_SECRET=your_secret
+GOOGLE_REDIRECT_URI=http://localhost:3000/auth/callback
+
+# Database
+DATABASE_PATH=./data/leads.db
+
+# Server
+PORT=3001
+NODE_ENV=development
+
+# Queue
+REDIS_URL=redis://localhost:6379 (optional, falls back to in-memory)
+
+# Rate Limiting
+MAX_REQUESTS_PER_MINUTE=50
+BATCH_SIZE=10
+```
+
+---
+
+## 🚀 DEPLOYMENT GUIDE
+
+### Local Development Setup
+
+```bash
+# 1. Clone and install
+npm install
+
+# 2. Setup environment
+cp .env.example .env
+# Edit .env with your API keys
+
+# 3. Initialize database
+npm run db:init
+
+# 4. Start development servers
+npm run dev  # Starts both frontend and backend
+
+# 5. Run tests
+npm run test
+npm run test:e2e
+```
+
+### Production Deployment
+
+```bash
+# Using Docker
+docker-compose up -d
+
+# Or manual
+npm run build
+npm run start:prod
+```
+
+---
+
+## 📋 USER WORKFLOW
+
+### Step-by-Step User Journey
+
+1. **Initial Setup**
+   - User opens application
+   - Connects Google account (one-time OAuth)
+   - Enters Anthropic API key in settings
+   - System validates credentials
+
+2. **Data Upload**
+   - User exports leads from LinkedIn Sales Navigator (CSV/Excel)
+   - Drags file to upload area
+   - System validates file structure
+   - Preview shows first 10 rows
+
+3. **Field Mapping**
+   - System auto-detects common fields
+   - User confirms/adjusts field mappings
+   - Set Ping-Pong context (if continuing previous analysis)
+
+4. **AI Processing**
+   - System queues leads for analysis
+   - Real-time progress indicator
+   - Shows current lead being processed
+   - Displays estimated time remaining
+
+5. **Review Results**
+   - Dashboard shows qualified vs. unqualified
+   - Filter by score, classification, priority
+   - Review AI reasoning for key leads
+   - Manually adjust classifications if needed
+
+6. **Export to Google Sheets**
+   - Select target spreadsheet or create new
+   - Configure sheet preferences
+   - One-click export
+   - Receive confirmation link
+
+7. **Analytics & Insights**
+   - View industry distribution
+   - Ping-Pong network visualization
+   - Top companies/decision makers
+   - Qualification trends
+
+---
+
+## 🎨 UI/UX REQUIREMENTS
+
+### Design Principles
+- Clean, professional interface
+- Minimal clicks to complete tasks
+- Clear progress indicators
+- Helpful error messages
+- Mobile-responsive (bonus)
+
+### Key Screens
+
+**1. Dashboard**
+- Summary cards (Total leads, Qualified, Processing)
+- Recent uploads list
+- Quick actions (Upload, View Sheets, Settings)
+
+**2. Upload Screen**
+- Drag-drop zone
+- File format guidelines
+- Field mapping interface
+- Preview table
+
+**3. Processing Screen**
+- Progress bar
+- Current lead name/company
+- Real-time status updates
+- Pause/Resume controls
+
+**4. Results Screen**
+- Filterable data table
+- Lead details panel
+- Bulk actions (Export, Delete, Re-qualify)
+- Export options
+
+**5. Analytics Screen**
+- Charts and graphs
+- Industry breakdown
+- Score distribution
+- Ping-Pong network graph
+
+---
+
+## 🐛 ERROR HANDLING & LOGGING
+
+### Error Categories
+
+1. **File Upload Errors**
+   - Invalid format
+   - Missing required fields
+   - File too large
+   - Corrupted data
+
+2. **API Errors**
+   - Anthropic API rate limits
+   - Invalid API key
+   - Network timeouts
+   - Quota exceeded
+
+3. **Google Sheets Errors**
+   - Authentication failure
+   - Permission denied
+   - Sheet not found
+   - Quota limits
+
+4. **Processing Errors**
+   - Invalid lead data
+   - AI parsing errors
+   - Database errors
+
+### Logging Strategy
+```typescript
+// Structured logging with levels
+logger.info('Processing started', { fileId, leadCount });
+logger.warn('Rate limit approaching', { remaining: 10 });
+logger.error('API call failed', { error, leadId, retryCount });
+```
+
+### Retry Logic
+- Exponential backoff for API calls
+- Maximum 3 retries per lead
+- Queue failed leads for manual review
+- Send email notification on persistent failures
+
+---
+
+## 💾 SESSION MANAGEMENT & PERSISTENCE
+
+### Features Required
+
+1. **Session History**
+   - Store all processing sessions
+   - Track files uploaded
+   - Record qualification results
+   - Maintain audit trail
+
+2. **Resume Capability**
+   - Save progress mid-processing
+   - Resume from last checkpoint
+   - Handle browser refresh gracefully
+
+3. **Data Persistence**
+   - Local SQLite database
+   - Cache processed leads
+   - Store API responses
+   - Keep processing logs
+
+4. **Export History**
+   - Track all Google Sheets exports
+   - Link to exported sheets
+   - Re-export capability
+   - Version control
+
+---
+
+## 🔄 AUTO-RESOLUTION & SELF-HEALING
+
+### Automated Issue Resolution
+
+1. **API Rate Limiting**
+   - Automatic retry with backoff
+   - Queue management
+   - Graceful degradation
+
+2. **Data Validation**
+   - Auto-fix common formatting issues
+   - Standardize phone numbers, emails
+   - Handle missing fields gracefully
+
+3. **Network Issues**
+   - Retry failed requests
+   - Offline queue
+   - Resume on reconnection
+
+4. **Memory Management**
+   - Process large files in chunks
+   - Clear cache periodically
+   - Monitor heap usage
+
+---
+
+## 📊 ANALYTICS & REPORTING
+
+### Built-in Reports
+
+1. **Qualification Summary**
+   - Total leads processed
+   - Qualification rate
+   - Average lead score
+   - Top industries
+
+2. **Ping-Pong Analysis**
+   - Network depth
+   - Most connected Pings
+   - Cluster identification
+   - Relationship strength
+
+3. **Performance Metrics**
+   - Processing time per lead
+   - API usage statistics
+   - Success/failure rates
+   - Cost tracking (API calls)
+
+4. **Export Reports**
+   - Weekly digest
+   - Monthly trends
+   - ROI analysis
+
+---
+
+## 🎯 SUCCESS CRITERIA
+
+### MVP Launch Checklist
+- [ ] Upload CSV/Excel files successfully
+- [ ] Claude API integration working
+- [ ] Lead scoring producing accurate results
+- [ ] Ping-Pong classification functioning
+- [ ] Google Sheets export operational
+- [ ] All tests passing
+- [ ] Documentation complete
+- [ ] User can complete full workflow in < 5 minutes
+
+### Performance Targets
+- Process 100 leads in < 2 minutes
+- 95%+ uptime
+- < 500ms UI response time
+- API error rate < 1%
+
+---
+
+## 📚 DOCUMENTATION REQUIREMENTS
+
+### Must Include
+
+1. **README.md**
+   - Project overview
+   - Quick start guide
+   - Screenshots
+   - Troubleshooting
+
+2. **API.md**
+   - All endpoints documented
+   - Request/response examples
+   - Error codes
+   - Rate limits
+
+3. **USER_GUIDE.md**
+   - Step-by-step tutorials
+   - Best practices
+   - FAQ
+   - Tips for optimal results
+
+4. **DEPLOYMENT.md**
+   - Setup instructions
+   - Environment configuration
+   - Production deployment
+   - Monitoring setup
+
+5. **ARCHITECTURE.md**
+   - System design
+   - Data flow diagrams
+   - Technology decisions
+   - Scaling considerations
+
+---
+
+## 🚨 IMPORTANT CONSTRAINTS
+
+1. **No LinkedIn Scraping**: System only processes manually exported data
+2. **API Rate Limits**: Respect Anthropic's rate limits
+3. **Data Privacy**: No data stored externally without consent
+4. **GDPR Compliance**: Include data deletion capabilities
+5. **Cost Awareness**: Display estimated API costs before processing
+
+---
+
+## 🎓 CLAUDE CODE INSTRUCTIONS
+
+### Implementation Approach
+
+**Phase 1: Setup (Day 1)**
+- Initialize project with proper structure
+- Set up TypeScript, ESLint, Prettier
+- Configure build tools
+- Create database schema
+- Set up testing framework
+
+**Phase 2: Core Backend (Days 2-3)**
+- Implement file parser service
+- Build Claude API service with proper prompting
+- Create qualification service
+- Set up job queue
+- Database operations
+
+**Phase 3: Google Sheets Integration (Day 4)**
+- OAuth 2.0 flow
+- Sheets API integration
+- Data formatting
+- Batch operations
+
+**Phase 4: Frontend (Days 5-6)**
+- React components
+- State management
+- File upload UI
+- Results dashboard
+- Analytics views
+
+**Phase 5: Testing (Day 7)**
+- Unit tests
+- Integration tests
+- E2E tests
+- Performance tests
+
+**Phase 6: Documentation & Polish (Day 8)**
+- Complete documentation
+- Error handling
+- Logging
+- Final testing
+
+### Development Principles
+- Write tests alongside code
+- Use TypeScript strictly
+- Comment complex logic
+- Keep functions small and focused
+- Handle errors gracefully
+- Log important events
+- Validate all inputs
+
+### Code Quality Requirements
+- 80%+ test coverage
+- No TypeScript `any` types
+- Consistent formatting
+- JSDoc comments for public APIs
+- Meaningful variable names
+- DRY principle
+
+---
+
+## 🔍 SAMPLE DATA FOR TESTING
+
+Create a sample CSV file with this structure:
+```csv
+Name,Location,Job Position,Company Name,Industry,Years in Company,Company Size,Mutual Connections,Email,LinkedIn URL
+John Smith,San Francisco CA,VP of IT Security,HealthCare Corp,Hospital & Health Care,3,5000-10000,12,john.smith@healthcare.com,https://linkedin.com/in/johnsmith
+Sarah Johnson,New York NY,Director of Information Security,Global Insurance Inc,Insurance,5,10000+,8,sarah.j@globalins.com,https://linkedin.com/in/sarahjohnson
+```
+
+---
+
+## ✅ FINAL DELIVERABLES
+
+1. **Fully functional application**
+   - Frontend + Backend
+   - Database setup
+   - All features working
+
+2. **Complete test suite**
+   - Unit tests
+   - Integration tests
+   - E2E tests
+   - All passing
+
+3. **Documentation**
+   - README
+   - API docs
+   - User guide
+   - Deployment guide
+
+4. **Setup scripts**
+   - One-command setup
+   - Database initialization
+   - Environment configuration
+
+5. **Sample data**
+   - Test CSV files
+   - Mock responses
+   - Example configurations
+
+---
+
+## 🎯 START COMMAND FOR CLAUDE CODE
+
+```bash
+"Build an AI-Powered Lead Qualification System for IAM services. 
+Follow the comprehensive specifications provided. 
+Start with project initialization, then implement core services, 
+frontend, testing, and documentation. 
+Ask for clarification on any ambiguous requirements. 
+Provide progress updates after each phase."
+```
+
+---
+
+That's your complete, detailed prompt for Claude Code! This covers everything from architecture to implementation details, testing requirements, and deployment instructions. Claude Code will have all the context it needs to build a professional-grade system.
+
+Would you like me to adjust any section or add more specific requirements?

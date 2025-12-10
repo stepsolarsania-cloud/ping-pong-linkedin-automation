@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "IAM Lead Scraper - Ping Pong Strategy",
+  "version": "1.0.0",
+  "description": "Scrape LinkedIn Sales Navigator leads for TrustAxis and Advanced Mechanix with Ping-Pong strategy",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://*.linkedin.com/*",
+    "http://localhost:3002/*"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.linkedin.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

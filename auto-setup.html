@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automated Setup - Ping-Pong Lead Scraper</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .setup-step {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            position: relative;
+        }
+
+        .setup-step.completed {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+
+        .setup-step.active {
+            border-left-color: #ffc107;
+            background: #fff3cd;
+        }
+
+        .setup-step.error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 36px;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .setup-step.completed .step-number {
+            background: #28a745;
+        }
+
+        .setup-step.active .step-number {
+            background: #ffc107;
+        }
+
+        .setup-step.error .step-number {
+            background: #dc3545;
+        }
+
+        .step-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .step-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .step-input {
+            margin: 15px 0;
+        }
+
+        .step-input label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .step-input input,
+        .step-input textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .step-input input:focus,
+        .step-input textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .step-input textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .help-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .help-link:hover {
+            text-decoration: underline;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(0,0,0,0.1);
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .final-message {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .final-message h2 {
+            color: #28a745;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .final-message p {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Automated Setup</h1>
+            <p>Get your lead scraper running in minutes!</p>
+        </div>
+
+        <div class="content">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+
+            <!-- Step 1: Gemini API Key -->
+            <div class="setup-step active" id="step1">
+                <div class="step-title">
+                    <span class="step-number">1</span>
+                    Google Gemini API Key
+                </div>
+                <div class="step-description">
+                    Get your FREE Gemini API key from Google! 100% FREE with generous rate limits.
+                    No credit card required - qualify unlimited leads for FREE!
+                </div>
+
+                <div class="step-input">
+                    <label for="anthropicKey">
+                        Gemini API Key
+                    </label>
+                    <input
+                        type="text"
+                        id="anthropicKey"
+                        placeholder="AIzaSy..."
+                    />
+                    <a href="https://aistudio.google.com/app/apikey" target="_blank" class="help-link">
+                        🔗 Get your FREE API key here (opens new tab)
+                    </a>
+                </div>
+
+                <button class="btn" onclick="saveAnthropicKey()">
+                    Save & Continue →
+                </button>
+            </div>
+
+            <!-- Step 2: Service Account JSON -->
+            <div class="setup-step" id="step2">
+                <div class="step-title">
+                    <span class="step-number">2</span>
+                    Google Service Account
+                </div>
+                <div class="step-description">
+                    This allows the system to write to your Google Sheets for FREE (no OAuth needed).
+                </div>
+
+                <div class="step-input">
+                    <label for="serviceAccount">
+                        Paste your Service Account JSON here:
+                    </label>
+                    <textarea
+                        id="serviceAccount"
+                        placeholder='{"type": "service_account", "project_id": "...", ...}'
+                    ></textarea>
+                    <a href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank" class="help-link">
+                        🔗 Create Service Account (opens new tab) - Follow guide below
+                    </a>
+                </div>
+
+                <div class="status-message info" style="margin-top: 20px;">
+                    <strong>📖 Quick Guide:</strong><br>
+                    1. Go to Google Cloud Console<br>
+                    2. Create project → Enable Google Sheets API<br>
+                    3. Create Service Account → Download JSON key<br>
+                    4. Paste the JSON content above<br>
+                    5. Share your Google Sheet with the service account email
+                </div>
+
+                <button class="btn" onclick="saveServiceAccount()">
+                    Save & Continue →
+                </button>
+            </div>
+
+            <!-- Step 3: Test Connection -->
+            <div class="setup-step" id="step3">
+                <div class="step-title">
+                    <span class="step-number">3</span>
+                    Verify Setup
+                </div>
+                <div class="step-description">
+                    Let's test that everything is configured correctly.
+                </div>
+
+                <div id="testResults"></div>
+
+                <button class="btn" onclick="testSetup()">
+                    🔍 Test Configuration
+                </button>
+            </div>
+
+            <!-- Final Step -->
+            <div id="finalStep" style="display: none;">
+                <div class="final-message">
+                    <h2>🎉 Setup Complete!</h2>
+                    <p>Your lead scraping system is ready to use!</p>
+
+                    <div class="action-buttons">
+                        <button class="btn" onclick="openFrontend()">
+                            🎯 Open Scraper Interface
+                        </button>
+                        <button class="btn btn-secondary" onclick="openDocs()">
+                            📚 View Documentation
+                        </button>
+                    </div>
+
+                    <div class="status-message success" style="margin-top: 30px; text-align: left;">
+                        <strong>✅ What's been configured:</strong><br>
+                        • Google Gemini API key saved (100% FREE!)<br>
+                        • Google Service Account configured<br>
+                        • Auto-export to Google Sheets enabled<br>
+                        • All 3 company sheets ready (TrustAxis, AdvancedMechanix, OptiScheduleAI)<br><br>
+                        <strong>🚀 Next steps:</strong><br>
+                        1. Upload a CSV file or use the Chrome extension<br>
+                        2. Select a company (TrustAxis, Advanced Mechanix, or OptiScheduleAI)<br>
+                        3. Watch leads automatically appear in your Google Sheet!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3002/api';
+        let setupProgress = 0;
+
+        function updateProgress(percent) {
+            setupProgress = percent;
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        function markStepComplete(stepId) {
+            const step = document.getElementById(stepId);
+            step.classList.remove('active', 'error');
+            step.classList.add('completed');
+        }
+
+        function markStepActive(stepId) {
+            const step = document.getElementById(stepId);
+            step.classList.add('active');
+        }
+
+        function markStepError(stepId) {
+            const step = document.getElementById(stepId);
+            step.classList.add('error');
+        }
+
+        async function saveAnthropicKey() {
+            const key = document.getElementById('anthropicKey').value.trim();
+
+            if (!key) {
+                alert('Please enter your Gemini API key');
+                return;
+            }
+
+            if (key.length < 20) {
+                alert('Invalid API key format. Please check your Gemini API key.');
+                return;
+            }
+
+            try {
+                // Save to backend
+                const response = await fetch(`${API_URL}/config/anthropic-key`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ apiKey: key })
+                });
+
+                if (response.ok) {
+                    markStepComplete('step1');
+                    markStepActive('step2');
+                    updateProgress(33);
+                    alert('✅ Gemini API key saved successfully!');
+                } else {
+                    throw new Error('Failed to save API key');
+                }
+            } catch (error) {
+                alert('❌ Error saving API key. Make sure the backend server is running.');
+                markStepError('step1');
+            }
+        }
+
+        async function saveServiceAccount() {
+            const jsonText = document.getElementById('serviceAccount').value.trim();
+
+            if (!jsonText) {
+                alert('Please paste your service account JSON');
+                return;
+            }
+
+            try {
+                // Validate JSON
+                const jsonData = JSON.parse(jsonText);
+
+                if (!jsonData.client_email || !jsonData.private_key) {
+                    throw new Error('Invalid service account JSON');
+                }
+
+                // Save to backend
+                const response = await fetch(`${API_URL}/config/service-account`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(jsonData)
+                });
+
+                if (response.ok) {
+                    markStepComplete('step2');
+                    markStepActive('step3');
+                    updateProgress(66);
+
+                    alert(`✅ Service account saved!\n\n` +
+                          `📧 Service account email:\n${jsonData.client_email}\n\n` +
+                          `⚠️ IMPORTANT: Share your Google Sheet with this email (Editor permission)`);
+                } else {
+                    throw new Error('Failed to save service account');
+                }
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+                markStepError('step2');
+            }
+        }
+
+        async function testSetup() {
+            const resultsDiv = document.getElementById('testResults');
+            resultsDiv.innerHTML = '<div class="status-message info"><span class="spinner"></span>Testing configuration...</div>';
+
+            try {
+                const response = await fetch(`${API_URL}/config/test`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultsDiv.innerHTML = `
+                        <div class="status-message success">
+                            <strong>✅ All tests passed!</strong><br>
+                            • Gemini API: Connected (FREE!)<br>
+                            • Google Sheets: Accessible<br>
+                            • Service Account: Valid<br>
+                            • Spreadsheet: Found
+                        </div>
+                    `;
+
+                    markStepComplete('step3');
+                    updateProgress(100);
+
+                    setTimeout(() => {
+                        document.querySelector('.content').innerHTML = document.getElementById('finalStep').innerHTML;
+                    }, 1500);
+                } else {
+                    throw new Error(data.error || 'Configuration test failed');
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="status-message error">
+                        <strong>❌ Test failed:</strong><br>
+                        ${error.message}<br><br>
+                        Please check your configuration and try again.
+                    </div>
+                `;
+                markStepError('step3');
+            }
+        }
+
+        function openFrontend() {
+            window.open('http://localhost:5177', '_blank');
+        }
+
+        function openDocs() {
+            window.location.href = 'FREE-COMPLETE-SETUP.md';
+        }
+
+        // Check if server is running
+        window.addEventListener('load', async () => {
+            try {
+                await fetch(`${API_URL}/health`);
+            } catch (error) {
+                alert('⚠️ Warning: Backend server is not running.\n\nPlease start it with:\ncd backend\nnpm run dev');
+            }
+        });
+    </script>
+</body>
+</html>

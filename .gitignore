@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Credentials and secrets
+Service Account.json
+service-account.json
+backend/config/service-account.json
+*.pem
+*.key
+credentials.json
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# SQLite WAL files
+*.db-shm
+*.db-wal
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Build outputs
+dist/
+build/
+
+# Test outputs
+coverage/
+test-report.json
+
+# Temporary files
+*.tmp
+*.temp
+nul

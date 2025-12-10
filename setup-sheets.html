@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Initialize Google Sheets - Ping-Pong Lead System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .info-box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .step {
+            background: #fafafa;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            margin-right: 10px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .step-content {
+            color: #666;
+            font-size: 14px;
+            margin-left: 38px;
+            line-height: 1.6;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            display: block;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            display: block;
+        }
+
+        .status.loading {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-top-color: #0c5460;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .sheet-name {
+            font-family: 'Courier New', monospace;
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .columns-preview {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #666;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .columns-preview code {
+            display: block;
+            white-space: pre-wrap;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Initialize Google Sheets</h1>
+        <p class="subtitle">Ping-Pong Lead Qualification System</p>
+
+        <div class="info-box">
+            <h3>📊 What This Will Do:</h3>
+            <p>
+                This will automatically create formatted column headers in all three company sheets:
+                <span class="sheet-name">TrustAxis</span>,
+                <span class="sheet-name">AdvancedMechanix</span>, and
+                <span class="sheet-name">Optischedulerai</span>
+            </p>
+        </div>
+
+        <div class="step">
+            <div class="step-title">
+                <span class="step-number">1</span>
+                Authenticate with Google
+            </div>
+            <div class="step-content">
+                Click the button below to sign in with your Google account and grant access to your spreadsheet.
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title">
+                <span class="step-number">2</span>
+                Headers Will Be Created
+            </div>
+            <div class="step-content">
+                20 formatted columns will be added to each sheet with blue headers, white text, and frozen first row.
+            </div>
+            <div class="columns-preview">
+                <code>Name | Location | Job Position | Company | Industry | Years in Company | Company Size | Mutual Connections | Email | LinkedIn URL | Person Status | Lead Score | Service Fit Score | Decision Maker Score | Industry Need Score | Classification | Priority | AI Reasoning | Recommended Action | Processed Date</code>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title">
+                <span class="step-number">3</span>
+                Ready to Use!
+            </div>
+            <div class="step-content">
+                Once initialized, your scraper will automatically append leads to the correct sheets.
+            </div>
+        </div>
+
+        <button id="initButton" onclick="initializeSheets()">
+            🚀 Initialize Sheets Now
+        </button>
+
+        <div id="status" class="status"></div>
+
+        <div class="info-box" style="margin-top: 30px; background: #fff3cd; border-left-color: #ffc107;">
+            <h3>⚠️ Important Notes:</h3>
+            <p>
+                • Make sure your backend server is running (port 3002)<br>
+                • You must have edit access to the Google Sheet<br>
+                • This only needs to be done once
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3002/api';
+        const statusDiv = document.getElementById('status');
+        const initButton = document.getElementById('initButton');
+
+        function showStatus(message, type) {
+            statusDiv.className = `status ${type}`;
+            statusDiv.innerHTML = message;
+        }
+
+        async function initializeSheets() {
+            try {
+                initButton.disabled = true;
+                showStatus('<span class="spinner"></span>Checking authentication...', 'loading');
+
+                // Check if authenticated
+                const authCheck = await fetch(`${API_URL}/sheets/auth/status`);
+                const authData = await authCheck.json();
+
+                if (!authData.data || !authData.data.authenticated) {
+                    // Need to authenticate first
+                    showStatus('<span class="spinner"></span>Opening authentication window...', 'loading');
+
+                    const authUrlResponse = await fetch(`${API_URL}/sheets/auth`);
+                    const authUrlData = await authUrlResponse.json();
+
+                    if (authUrlData.data && authUrlData.data.authUrl) {
+                        // Open auth window
+                        window.open(authUrlData.data.authUrl, '_blank', 'width=600,height=700');
+
+                        showStatus(
+                            '⏳ Please complete authentication in the popup window, then click "Initialize Sheets" again.',
+                            'loading'
+                        );
+                        initButton.disabled = false;
+                        return;
+                    }
+                }
+
+                // Already authenticated, proceed with initialization
+                showStatus('<span class="spinner"></span>Initializing sheets with headers...', 'loading');
+
+                const response = await fetch(`${API_URL}/sheets/initialize`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showStatus(
+                        '✅ Success! All sheets have been initialized with headers.<br><br>' +
+                        '✓ TrustAxis sheet ready<br>' +
+                        '✓ AdvancedMechanix sheet ready<br>' +
+                        '✓ Optischedulerai sheet ready<br><br>' +
+                        'You can now close this page and start scraping!',
+                        'success'
+                    );
+                } else {
+                    throw new Error(data.error || 'Initialization failed');
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                showStatus(
+                    `❌ Error: ${error.message}<br><br>` +
+                    'Make sure:<br>' +
+                    '• Backend server is running (http://localhost:3002)<br>' +
+                    '• You have edit access to the Google Sheet<br>' +
+                    '• You completed Google authentication',
+                    'error'
+                );
+                initButton.disabled = false;
+            }
+        }
+
+        // Check server connection on load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                if (!response.ok) throw new Error('Server not responding');
+            } catch (error) {
+                showStatus(
+                    '⚠️ Warning: Cannot connect to backend server.<br>' +
+                    'Make sure the server is running on http://localhost:3002',
+                    'error'
+                );
+            }
+        });
+    </script>
+</body>
+</html>
